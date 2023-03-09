@@ -20,3 +20,27 @@ De applicaties moeten een instant response krijgen om het proces aan de applicat
 
 # 5. Gen Lambda
 De actieId en URL worden gegenereerd in de lamdba. De lambda voegt het originel request samen met de gegenereerde actieId en URL tot een nieuwe message. Vervolgens wordt de message terug gestuurd (instant response) naar de applications (1) via de API gateway (3). De message wordt ook naar een S3 bucket (?) gestuurd als backup en als laatste naar de SQS queue (?) gestuurd voor verdere verwerking van de message.
+
+# 6. Backup (S3)
+Voor de backup wordt een S3 Bucket gebruikt. Zodra de message volledig is wordt deze weggeschreven naar de S3 Bucket. Zo blijft er een manier om op een later moment een (verloren) message opnieuw in te dienen.
+
+# 7. Message Queue
+De message wordt vervolgens naar de queue gestuurd. Hiervoor wordt een SQS queue gebruikt. Aan deze SQS queue hangt een DLQ (Dead Letter Queue) voor alle messages die niet succesvol worden afgeleverd. Een niet succesvolle aflevering betekent in dit geval dat de message niet van de queue naar de lambdas (?) kan worden verstuurd. Het gebruik van een queue geeft de mogelijkheid om meerdere message als bulk naar de lambda te versturen. De lambda kan kan vervolgens de messages in bulk verwerken.
+
+# 8. Proc Lambda
+...
+
+## 8a. POST / PUT lambda
+... 
+
+## 8b. DELETE lambda
+...
+
+## 8c. PATCH lambda 
+...
+
+# 9. Database
+Uiteindelijk schrijft de Proc Lambda de message weg naar een [DynamoDB] database als nieuwe verwerking. [De keuze moet nog worden gemaakt of dit een DynamoDB no-sql database of RDS sql database gaat worden.]
+
+# 10. Direct Verzoek
+Vanuit de API Gateway kan een direct GET verzoek worden gemaakt naar DynamoDB. Het alternatief zou zijn om dit via een lambda te laten laten lopen. Deze lambda zit tussen de API gateway en de Database in.
