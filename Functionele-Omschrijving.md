@@ -28,16 +28,18 @@ Voor de backup wordt een S3 Bucket gebruikt. Zodra de message volledig is wordt 
 De message wordt vervolgens naar de queue gestuurd. Hiervoor wordt een SQS queue gebruikt. Aan deze SQS queue hangt een DLQ (Dead Letter Queue) voor alle messages die niet succesvol worden afgeleverd. Een niet succesvolle aflevering betekent in dit geval dat de message niet van de queue naar de lambdas (?) kan worden verstuurd. Het gebruik van een queue geeft de mogelijkheid om meerdere message als bulk naar de lambda te versturen. De lambda kan kan vervolgens de messages in bulk verwerken.
 
 # 8. Proc Lambda
-...
+De Proc Lambda ontvangt message(s) vanuit de SQS message queue (7). Afhankelijk van het request type wordt de message verwerkt. De volgende request types kunnen binnenkomen: POST, PUT, DELETE en PATCH.
 
-## 8a. POST / PUT lambda
-... 
+## 8a. POST / PUT request type
+Om een nieuwe verwerkingsactie aan te maken kan de applicatie een POST request versturen naar de API. Zodra de message bij de Proc Lambda terecht komt wordt deze verwerkt. De verwerken bestaat in dit geval uit het wegschrijven van de gehele message naar een nieuwe record in de database.
 
-## 8b. DELETE lambda
-...
+Als een verwerkingsactie gewijzigd moet worden kan de applicatie een PUT request versturen naar de API. Een vergelijkbare verwerking wordt uitgevoerd op de Proc Lambda als bij POST. Het verschil zit eerder in het proces. Bij een PUT request is het actieId en URL al bekend. Voor de Proc Lambda is er geen wezenlijk verschil betreft het verwerken van de message.
 
-## 8c. PATCH lambda 
-...
+## 8b. DELETE request type
+Om een verwerkingsactie te verwijderen kan de applicatie een DELETE request versturen naar de API. Een specifieke actieId wordt meegeven aan de request. Aan de hand van deze actieId zal de Proc Lambda een verwijder verzoek doen naar de database. Een response naar de applicatie is enkel nodig als er iets fout gaat gedurende het verwijderproces.
+
+## 8c. PATCH request type 
+Het is ook mogelijk voor applicatie om een verzoek in te dienen die een verwerkingsactie gedeeltelijk wijzigt. Hierbij is het mogelijk om de 'bewaartermijn' en de 'vertrouwelijkheid' van een verwerkingsactie te wijzigen. Als request paramter wordt een verwerkingId meegegeven. Aan de hand van de verwerkingId wordt bepaald welke verwerkingsacties allemaal een wijziging nodig hebben. Dit houd dus in dat alle verwerkingsacties die dit specifieke verwerkingID hebben (lees: verwerkingsacties die onder deze verwerking vallen) een wijziging nodig hebben. De Proc Lamdba maakt een verzoek richting de database om al deze records aan te passen. Een response naar de applicatie is enkel nodig als er iets fout gaat gedurende het wijzigingsproces.
 
 # 9. Database
 Uiteindelijk schrijft de Proc Lambda de message weg naar een [DynamoDB] database als nieuwe verwerking. [De keuze moet nog worden gemaakt of dit een DynamoDB no-sql database of RDS sql database gaat worden.]
