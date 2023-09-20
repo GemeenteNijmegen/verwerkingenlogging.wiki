@@ -1,5 +1,5 @@
-![vwlog_2e_opzet drawio(3)(1)](https://user-images.githubusercontent.com/7393481/228290832-d71b051d-0d72-4130-9ad1-1054eb10ed1e.png)
 
+![vwlog_v2 drawio](https://github.com/GemeenteNijmegen/verwerkingenlogging/assets/7393481/5c3a991d-70c6-412e-ab21-424ac728306f)
 
 # 1. Application(s)
 Verschillende applicaties die een verwerking uitvoeren en kunnen dit vervolgens loggen naar het verwerkingenlogging register. Hiervoor wordt een API (3) blootgesteld waarnaar de applicaties, afhankelijk van de verwerking, verschillende verzoeken kunnen sturen.
